@@ -1,0 +1,37 @@
+name: Run AgentForFuture Pipeline
+
+on:
+  schedule:
+    - cron: "30 2 * * *" # Runs daily at 8:00 AM IST
+  workflow_dispatch:     # Lets you click "Run workflow" anytime
+
+permissions:
+  contents: write
+
+jobs:
+  run-agents:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install free libraries
+        run: pip install feedparser google-genai
+
+      - name: Run Agent 01 & 02 (Trend Scout + Script Writer)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python agent1_trend_script.py
+
+      - name: Save live status.json to GitHub
+        run: |
+          git config user.name "AgentForFuture Bot"
+          git config user.email "bot@agentforfuture.local"
+          git add status.json
+          git diff --staged --quiet || git commit -m "chore: update live status.json"
+          git push
