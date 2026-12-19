@@ -1,5 +1,6 @@
 import json
 import os
+import time
 import datetime
 import feedparser
 from google import genai
@@ -29,7 +30,7 @@ if not selected_entry and feed.entries:
 topic_headline = selected_entry.title if selected_entry else "How underwater cables carry the internet"
 topic_source = selected_entry.source.title if selected_entry and hasattr(selected_entry, "source") else "Google News India"
 
-# 2. Call free Gemini API to write 3-language Shorts scripts (Hindi, English, Telugu)
+# 2. Call free Gemini API with auto-retry & fallback to write 3-language scripts
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
 prompt = f"""
@@ -42,16 +43,31 @@ Return ONLY valid JSON with these exact keys (no markdown fences, no extra comme
   "title": "Short catchy YouTube Shorts title in English (max 65 chars)",
   "hook": "Opening 3-second curiosity hook in English",
   "script_en": "Full 30-40 second narration script in simple, punchy English",
-  "script_hi": "Full 30-40 second narration script in natural Hindi written in Devanagari script (हिंदी లిపి)",
+  "script_hi": "Full 30-40 second narration script in natural Hindi written in Devanagari script (देवनागरी लिपि)",
   "script_te": "Full 30-40 second narration script in natural Telugu written in Telugu script (తెలుగు లిపి)",
   "visual_ideas": ["scene 1 visual", "scene 2 visual", "scene 3 visual", "scene 4 visual"]
 }}
 """
 
-response = client.models.generate_content(
-    model="gemini-3.8-flash",
-    contents=prompt,
-)
+response = None
+used_model = None
+for model_name in ["gemini-3.8-flash", "gemini-2.5-flash"]:
+    for attempt in range(3):
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+            )
+            used_model = model_name
+            break
+        except Exception as e:
+            print(f"{model_name} attempt {attempt + 1} failed: {e}")
+            time.sleep(5 * (attempt + 1))
+    if response is not None:
+        break
+
+if response is None:
+    raise RuntimeError("All Gemini models temporarily unavailable. Please re-run.")
 
 raw_text = response.text.strip()
 if raw_text.startswith("```"):
@@ -91,7 +107,7 @@ status_payload = {
     "latest_script": script_obj,
     "logs": [
         {"msg": f"Agent 01 fetched headline: {topic_headline}", "level": "info"},
-        {"msg": "Agent 02 generated Hindi, English & Telugu scripts", "level": "ok"},
+        {"msg": f"Agent 02 generated Hindi, English & Telugu scripts via {used_model}", "level": "ok"},
         {"msg": "Dashboard status.json updated automatically", "level": "ok"}
     ],
     "history": history[:20]
@@ -100,4 +116,4 @@ status_payload = {
 with open(status_path, "w", encoding="utf-8") as f:
     json.dump(status_payload, f, indent=2, ensure_ascii=False)
 
-print("SUCCESS: status.json updated with HI/EN/TE scripts.")
+print(f"SUCCESS: status.json updated with HI/EN/TE scripts using {used_model}.")
