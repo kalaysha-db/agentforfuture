@@ -1,0 +1,81 @@
+{
+  "last_updated": "19 Dec 2026, 10:02 PM IST",
+  "active_stage": "Script Ready (Agent 02 Done)",
+  "agents": [
+    {
+      "id": 1,
+      "name": "Trend Scout",
+      "desc": "Fetches trending science/India news via RSS",
+      "status": "DONE"
+    },
+    {
+      "id": 2,
+      "name": "Script Writer",
+      "desc": "Generates unique Telugu-English JSON script",
+      "status": "DONE"
+    },
+    {
+      "id": 3,
+      "name": "Voiceover AI",
+      "desc": "Converts narration to natural MP3 audio",
+      "status": "IDLE"
+    },
+    {
+      "id": 4,
+      "name": "Visual Engine",
+      "desc": "Creates 9:16 scene visuals & motion",
+      "status": "IDLE"
+    },
+    {
+      "id": 5,
+      "name": "Video Builder",
+      "desc": "Assembles MP4 + subtitles via FFmpeg",
+      "status": "IDLE"
+    },
+    {
+      "id": 6,
+      "name": "Publisher",
+      "desc": "Uploads Shorts/Reels & logs history",
+      "status": "IDLE"
+    }
+  ],
+  "latest_topic": {
+    "title": "Space lo India ki Border Unda? 🛰️ Space Sovereignty Explained",
+    "hook": "Earth meedha borders telusu, kani Space lo kooda India ki border undani meeku telusa?",
+    "source": "Press Information Bureau"
+  },
+  "latest_script": {
+    "title": "Space lo India ki Border Unda? 🛰️ Space Sovereignty Explained",
+    "hook": "Earth meedha borders telusu, kani Space lo kooda India ki border undani meeku telusa?",
+    "script_30s": "Earth meedha borders telusu, kani Space lo kooda India ki oka invisible border undani meeku telusa? Recently India 'Space Sovereignty' ni strengthen cheyadaniki mega mission start chesindi. Ante mana NavIC navigation and defense satellites ni foreign jamming nundi full protection! Global space war vachinaa mana UPI, GPS, and communication agipovadhu. Mana space assets ni kapadataniki ISRO is quietly building a cosmic shield. Space lo kooda mana jhanda, mana control!",
+    "visual_ideas": [
+      "Fast 3D zoom out from India's map into orbit showing glowing satellite defense grid",
+      "NavIC satellite constellation firing futuristic blue laser communication beams across Earth",
+      "Dramatic visual of a cyber attack or space debris bouncing off a glowing shield around an Indian satellite",
+      "ISRO mission control room transition to an Indian astronaut planting the tricolor on a space station"
+    ]
+  },
+  "logs": [
+    {
+      "msg": "Agent 01 fetched headline: Strengthening India’s Space Sovereignty - Press Information Bureau",
+      "level": "info"
+    },
+    {
+      "msg": "Agent 02 generated Telugu-English script via Gemini 3.8 Flash",
+      "level": "ok"
+    },
+    {
+      "msg": "Dashboard status.json updated automatically",
+      "level": "ok"
+    }
+  ],
+  "history": [
+    {
+      "date": "19 Dec 2026, 10:02 PM IST",
+      "topic": "Space lo India ki Border Unda? 🛰️ Space Sovereignty Explained",
+      "source_title": "Strengthening India’s Space Sovereignty - Press Information Bureau",
+      "language": "Te + En",
+      "status": "READY"
+    }
+  ]
+}
