@@ -1,6 +1,6 @@
 {
-  "last_updated": "19 Dec 2026, 10:26 PM IST",
-  "active_stage": "Voiceovers Ready (3/3)",
+  "last_updated": "19 Dec 2026, 10:38 PM IST",
+  "active_stage": "Videos Ready (3/3)",
   "agents": [
     {
       "id": 1,
@@ -24,13 +24,13 @@
       "id": 4,
       "name": "Visual Engine",
       "desc": "Creates 9:16 scene visuals & motion",
-      "status": "IDLE"
+      "status": "DONE"
     },
     {
       "id": 5,
       "name": "Video Builder",
       "desc": "Assembles MP4 + subtitles via FFmpeg",
-      "status": "IDLE"
+      "status": "DONE"
     },
     {
       "id": 6,
@@ -40,26 +40,26 @@
     }
   ],
   "latest_topic": {
-    "title": "The Dangerous Black Market for Stolen Airplane Parts!",
-    "hook": "Why would someone risk prison just to steal a single airplane bolt?",
-    "source": "The Hindu"
+    "title": "The Ghost Factories Secretly Running Our World",
+    "hook": "Can you crash a billion-dollar machine 1,000 times without spending a single rupee?",
+    "source": "PwC India"
   },
   "latest_script": {
-    "title": "The Dangerous Black Market for Stolen Airplane Parts!",
-    "hook": "Why would someone risk prison just to steal a single airplane bolt?",
-    "script_en": "Air India just reported a massive theft of engineering components. But why steal airplane parts? Aircraft components aren't ordinary metal. They're forged from ultra-rare aerospace titanium and heat-resistant nickel superalloys, making raw scrap wildly valuable. Worse, an underground black market re-sells these stolen, uncertified parts back into global aviation for millions—creating invisible ticking time bombs in mid-air. It turns out, aviation safety isn't just about baggage checks, it's about guarding every single screw!",
-    "script_hi": "एयर इंडिया के विमानों से इंजीनियरिंग पार्ट्स चोरी होने का एक हैरान करने वाला मामला सामने आया है। लेकिन कोई हवाई जहाज के पुर्जे क्यों चुराएगा? दरअसल, ये आम लोहा नहीं होते! ये टाइटेनियम और दुर्लभ सुपर-अलॉय से बने होते हैं, जिनकी कीमत लाखों में होती है। सबसे डरावनी बात यह है कि ब्लैक मार्केट में इन चुराए गए अनसर्टिफाइड पुर्जों को दोबारा उड़ानों में खपा दिया जाता है, जो हवा में उड़ते विमानों के लिए जानलेवा साबित हो सकते हैं!",
-    "script_te": "ఎయిర్ ఇండియా విమాన విడిభాగాలు దొంగతనానికి గురైనట్లు ఒక సంచలన కేసు నమోదైంది. అసలు విమాన భాగాలను ఎందుకు దొంగిలిస్తారో తెలుసా? ఇవి మామూలు లోహాలు కావు! విమాన భాగాలు అత్యంత అరుదైన టైటానియం, నికెల్ సూపర్-ఎల్లాయ్స్‌తో తయారవుతాయి. వీటికి బ్లాక్ మార్కెట్‌లో భారీ డిమాండ్ ఉంటుంది. ఇలాంటి సర్టిఫికేషన్ లేని దొంగ భాగాలు తిరిగి విమానాల్లో వాడితే, ఆకాశంలో ప్రాణాలకే ముప్పు వాటిల్లుతుంది!",
+    "title": "The Ghost Factories Secretly Running Our World",
+    "hook": "Can you crash a billion-dollar machine 1,000 times without spending a single rupee?",
+    "script_en": "Welcome to the eerie world of Digital Twins—hyper-accurate virtual clones of real jet engines, mega-factories, and even entire cities. Instead of building blindly, engineers now run centuries of stress tests in seconds inside a digital simulation. If an industrial turbine is destined to overheat next month, its digital shadow warns engineers today. Digital engineering isn't just software—it's building the future in a parallel reality first.",
+    "script_hi": "सोचिए, अगर किसी भारी मशीन को असल में बनाने से पहले, आप कंप्यूटर में उसे हज़ार बार क्रैश करके देख सकें? इसे कहते हैं 'डिजिटल ट्विन' तकनीक! असली जेट इंजन और फ़ैक्टरियों की हूबहू डिजिटल परछाई। अगर हकीकत में कोई मशीन अगले महीने ख़राब होने वाली है, तो इसका डिजिटल क्लोन वैज्ञानिकों को आज ही बता देता है। डिजिटल इंजीनियरिंग सिर्फ कोडिंग नहीं, भविष्य को पहले ही देख लेने का विज्ञान है!",
+    "script_te": "ఒక భారీ ఫ్యాక్టరీని నిర్మించకముందే, కంప్యూటర్‌లో దాన్ని వెయ్యి సార్లు క్రాష్ చేసి టెస్ట్ చేయొచ్చని తెలుసా? దీనినే 'డిజిటల్ ట్విన్' టెక్నాలజీ అంటారు. అంటే నిజమైన మిషన్లకు అచ్చం అలాగే ఉండే వర్చువల్ క్లోన్స్! భవిష్యత్తులో ఒక ఇంజిన్ ఎక్కడ ఫెయిల్ అవుతుందో ఈ సిస్టమ్ ఇప్పుడే హెచ్చరిస్తుంది. డిజిటల్ ఇంజనీరింగ్ అంటే కేవలం కోడింగ్ కాదు, మన భవిష్యత్తును ముందుగానే చూసే సైన్స్ అద్భుతం!",
     "visual_ideas": [
-      "Extreme macro shot of an intricate aerospace titanium bolt gleaming under hangar floodlights.",
-      "Fast cut to an Air India aircraft maintenance hangar with forensic evidence tags appearing on missing engine zones.",
-      "3D scientific CGI animation showing the atomic structure and extreme heat resistance of aerospace superalloys.",
-      "Dramatic visual of a mechanical stress-test fracture warning sign over an airplane engine wireframe."
+      "Seamless morph transition from a physical spinning jet engine to a glowing cyan wireframe hologram.",
+      "Fast-paced simulation screen showing a 3D bridge collapsing under simulated earthquakes then auto-repairing.",
+      "An engineer wearing sleek mixed-reality glasses manipulating a glowing digital twin of an entire factory.",
+      "Split screen of a real industrial turbine rotating perfectly in sync with its neon digital clone."
     ]
   },
   "logs": [
     {
-      "msg": "Agent 01 fetched headline: Air India files complaint against individuals, vendors for engineering component theft - The Hindu",
+      "msg": "Agent 01 fetched headline: Dream to build: How digital engineering can reinvent enterprises - PwC India",
       "level": "info"
     },
     {
@@ -73,9 +73,24 @@
     {
       "msg": "Agent 03 generated: output_hindi.mp3, output_english.mp3, output_telugu.mp3",
       "level": "ok"
+    },
+    {
+      "msg": "Agent 04 created 4 vertical 1080x1920 scenes",
+      "level": "ok"
+    },
+    {
+      "msg": "Agent 05 rendered MP4 videos: video_hindi.mp4, video_english.mp4, video_telugu.mp4",
+      "level": "ok"
     }
   ],
   "history": [
+    {
+      "date": "19 Dec 2026, 10:38 PM IST",
+      "topic": "The Ghost Factories Secretly Running Our World",
+      "source_title": "Dream to build: How digital engineering can reinvent enterprises - PwC India",
+      "language": "HI + EN + TE",
+      "status": "READY"
+    },
     {
       "date": "19 Dec 2026, 10:26 PM IST",
       "topic": "The Dangerous Black Market for Stolen Airplane Parts!",
