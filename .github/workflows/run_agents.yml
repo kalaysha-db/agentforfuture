@@ -20,8 +20,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install free libraries
-        run: pip install feedparser google-genai edge-tts
+      - name: Install FFmpeg & free Python libraries
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install feedparser google-genai edge-tts pillow
 
       - name: Run Agent 01 & 02 (Trend Scout + Script Writer)
         env:
@@ -31,10 +33,16 @@ jobs:
       - name: Run Agent 03 (Voiceover AI)
         run: python agent3_voiceover.py
 
-      - name: Save live status.json & audio to GitHub
+      - name: Run Agent 04 (Visual Engine)
+        run: python agent4_visuals.py
+
+      - name: Run Agent 05 (Video Builder)
+        run: python agent5_video.py
+
+      - name: Save live status.json, audio & videos to GitHub
         run: |
           git config user.name "AgentForFuture Bot"
           git config user.email "bot@agentforfuture.local"
-          git add status.json output_*.mp3
-          git diff --staged --quiet || git commit -m "chore: update status.json and voiceover"
+          git add status.json output_*.mp3 video_*.mp4
+          git diff --staged --quiet || git commit -m "chore: update pipeline outputs"
           git push
