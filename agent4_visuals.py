@@ -1,111 +1,100 @@
 import json
 import os
-import textwrap
+import re
 import datetime
-from PIL import Image, ImageDraw, ImageFont
+import requests
 
-W, H = 1080, 1920
-os.makedirs("scenes", exist_ok=True)
+os.makedirs("clips", exist_ok=True)
+# Clear old clips
+for f in os.listdir("clips"):
+    if f.endswith(".mp4"):
+        os.remove(os.path.join("clips", f))
 
 with open("status.json", "r", encoding="utf-8") as f:
     data = json.load(f)
 
+api_key = os.environ["COVERR_API_KEY"]
+headers = {"x-api-key": api_key}
+base_url = "https://api.coverr.co/videos"
+
 topic = data.get("latest_topic", {})
 script = data.get("latest_script", {})
-title = topic.get("title", "Daily Science Mystery")
-hook = topic.get("hook", "")
+title = topic.get("title", "science technology")
 visual_ideas = script.get("visual_ideas", [])
 
-# Pick 4 clean scene cards: Hook + up to 3 visual cues
-slides = [
-    ("THE QUESTION", title, hook),
-    ("SCENE 01", title, visual_ideas[0] if len(visual_ideas) > 0 else "Breaking down the science behind this mystery."),
-    ("SCENE 02", title, visual_ideas[1] if len(visual_ideas) > 1 else "Hidden engineering details most people miss."),
-    ("SCENE 03", title, visual_ideas[2] if len(visual_ideas) > 2 else "Follow AgentForFuture for daily science & tech."),
-]
+def clean_query(text):
+    words = re.findall(r"[A-Za-z]+", text)
+    stop = {"the", "and", "for", "with", "that", "from", "into", "this", "what", "why", "how", "are", "show", "scene", "transition", "fast", "paced", "showing", "about", "just", "over"}
+    keywords = [w.lower() for w in words if len(w) > 3 and w.lower() not in stop]
+    return " ".join(keywords[:3]) or "technology science"
 
-PALETTES = [
-    ((10, 15, 30), (22, 42, 74), (56, 189, 248)),
-    ((15, 12, 30), (42, 24, 68), (167, 139, 250)),
-    ((10, 22, 26), (18, 52, 58), (34, 197, 94)),
-    ((22, 14, 18), (58, 28, 36), (245, 158, 11)),
-]
+queries = [clean_query(title)] + [clean_query(v) for v in visual_ideas[:3]] + ["technology future", "science space"]
 
-def load_font(size):
-    for path in [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-    ]:
-        if os.path.exists(path):
-            return ImageFont.truetype(path, size)
-    return ImageFont.load_default()
+def search_coverr(query, vertical_only=True):
+    params = {
+        "query": query,
+        "page_size": 6,
+        "urls": "true",
+    }
+    if vertical_only:
+        params["filter"] = "is_vertical:true"
+    try:
+        r = requests.get(base_url, headers=headers, params=params, timeout=20)
+        if r.status_code == 200:
+            return r.json().get("hits", [])
+        print(f"Coverr warning ({r.status_code}) for '{query}': {r.text[:150]}")
+    except Exception as e:
+        print(f"Coverr request error for '{query}': {e}")
+    return []
 
-font_badge = load_font(38)
-font_title = load_font(62)
-font_body = load_font(46)
-font_brand = load_font(32)
+downloaded = []
+seen_ids = set()
+TARGET_CLIPS = 6
 
-generated = []
-for idx, (label, heading, body_text) in enumerate(slides, start=1):
-    top_rgb, bot_rgb, accent = PALETTES[(idx - 1) % len(PALETTES)]
-    img = Image.new("RGB", (W, H), top_rgb)
-    draw = ImageDraw.Draw(img)
-
-    # Vertical gradient background
-    for y in range(H):
-        ratio = y / H
-        r = int(top_rgb[0] + (bot_rgb[0] - top_rgb[0]) * ratio)
-        g = int(top_rgb[1] + (bot_rgb[1] - top_rgb[1]) * ratio)
-        b = int(top_rgb[2] + (bot_rgb[2] - top_rgb[2]) * ratio)
-        draw.line([(0, y), (W, y)], fill=(r, g, b))
-
-    # Subtle framing card
-    draw.rounded_rectangle([70, 260, W - 70, H - 260], radius=40, outline=accent, width=6)
-    draw.rounded_rectangle([120, 330, 460, 405], radius=20, fill=accent)
-    draw.text((150, 345), label, font=font_badge, fill=(8, 12, 22))
-
-    # Title
-    y_cursor = 480
-    for line in textwrap.wrap(heading, width=22)[:4]:
-        draw.text((120, y_cursor), line, font=font_title, fill=(245, 248, 255))
-        y_cursor += 82
-
-    # Divider
-    y_cursor += 30
-    draw.line([(120, y_cursor), (W - 120, y_cursor)], fill=accent, width=4)
-    y_cursor += 60
-
-    # Body cue
-    for line in textwrap.wrap(body_text, width=28)[:8]:
-        draw.text((120, y_cursor), line, font=font_body, fill=(205, 220, 242))
-        y_cursor += 66
-
-    # Progress dots + brand footer
-    dot_y = H - 340
-    for d in range(len(slides)):
-        x = 120 + d * 42
-        color = accent if d == idx - 1 else (70, 85, 110)
-        draw.ellipse([x, dot_y, x + 22, dot_y + 22], fill=color)
-    draw.text((120, H - 210), "@AgentForFuture • Science & Curiosity", font=font_brand, fill=(148, 163, 184))
-
-    out_path = f"scenes/scene_{idx}.png"
-    img.save(out_path)
-    generated.append(out_path)
+for q in queries:
+    if len(downloaded) >= TARGET_CLIPS:
+        break
+    hits = search_coverr(q, vertical_only=True)
+    if not hits:
+        hits = search_coverr(q, vertical_only=False)
+    for hit in hits:
+        if len(downloaded) >= TARGET_CLIPS:
+            break
+        vid_id = hit.get("id")
+        if not vid_id or vid_id in seen_ids or hit.get("is_premium"):
+            continue
+        mp4_url = (hit.get("urls") or {}).get("mp4") or (hit.get("urls") or {}).get("mp4_preview")
+        if not mp4_url:
+            continue
+        try:
+            vr = requests.get(mp4_url, timeout=45)
+            if vr.status_code == 200 and len(vr.content) > 50000:
+                out_path = f"clips/clip_{len(downloaded)+1}.mp4"
+                with open(out_path, "wb") as out:
+                    out.write(vr.content)
+                seen_ids.add(vid_id)
+                downloaded.append(out_path)
+                print(f"Downloaded {out_path} ({q})")
+        except Exception as e:
+            print(f"Failed downloading {vid_id}: {e}")
 
 now_ist = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).strftime("%d %b %Y, %I:%M %p IST")
 data["last_updated"] = now_ist
-data["active_stage"] = "Visuals Ready (Agent 04 Done)"
+data["active_stage"] = f"B-Roll Ready ({len(downloaded)} clips)"
 
 for agent in data.get("agents", []):
     if agent["id"] == 4:
-        agent["status"] = "DONE"
+        agent["status"] = "DONE" if downloaded else "ERROR"
 
 data.setdefault("logs", []).append({
-    "msg": f"Agent 04 created {len(generated)} vertical 1080x1920 scenes",
-    "level": "ok"
+    "msg": f"Agent 04 fetched {len(downloaded)} real stock clips via Coverr",
+    "level": "ok" if downloaded else "warn"
 })
 
 with open("status.json", "w", encoding="utf-8") as f:
     json.dump(data, f, indent=2, ensure_ascii=False)
 
-print("SUCCESS:", generated)
+if not downloaded:
+    raise RuntimeError("No clips downloaded from Coverr. Check COVERR_API_KEY and logs.")
+
+print("SUCCESS:", downloaded)
