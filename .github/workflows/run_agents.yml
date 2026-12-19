@@ -21,17 +21,20 @@ jobs:
           python-version: "3.11"
 
       - name: Install free libraries
-        run: pip install feedparser google-genai
+        run: pip install feedparser google-genai edge-tts
 
       - name: Run Agent 01 & 02 (Trend Scout + Script Writer)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python agent1_trend_script.py
 
-      - name: Save live status.json to GitHub
+      - name: Run Agent 03 (Voiceover AI)
+        run: python agent3_voiceover.py
+
+      - name: Save live status.json & audio to GitHub
         run: |
           git config user.name "AgentForFuture Bot"
           git config user.email "bot@agentforfuture.local"
-          git add status.json
-          git diff --staged --quiet || git commit -m "chore: update live status.json"
+          git add status.json output_voice.mp3
+          git diff --staged --quiet || git commit -m "chore: update status.json and voiceover"
           git push
