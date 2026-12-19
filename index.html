@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentForFuture — Live Command Center</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #121826;
+      --card-hover: #172033;
+      --border: #23304a;
+      --text: #e6edf7;
+      --muted: #8ea0be;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 1.5rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+    .dot.live { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      background: var(--accent);
+      color: #06131f;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button:hover { opacity: 0.92; }
+
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .stat-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 1.6rem; font-weight: 700; margin-top: 6px; }
+    .stat-note { color: var(--muted); font-size: 0.78rem; margin-top: 4px; }
+
+    .section-title { font-size: 1.05rem; margin-bottom: 12px; color: var(--text); }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .agent {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .agent.running { border-color: var(--accent); background: #132238; }
+    .agent.done { border-color: var(--green); }
+    .agent.error { border-color: var(--red); }
+    .agent-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .agent-num { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      background: #1f2937;
+      color: var(--muted);
+    }
+    .badge.RUNNING { background: rgba(56,189,248,0.18); color: var(--accent); }
+    .badge.DONE { background: rgba(34,197,94,0.18); color: var(--green); }
+    .badge.ERROR { background: rgba(239,68,68,0.18); color: var(--red); }
+    .agent-name { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+    .agent-desc { font-size: 0.78rem; color: var(--muted); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 850px) { .two-col { grid-template-columns: 1fr; } }
+
+    .terminal {
+      background: #070a12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      height: 250px;
+      overflow-y: auto;
+      color: #b6c8e4;
+    }
+    .log-line { margin-bottom: 6px; }
+    .log-time { color: #5b7194; margin-right: 6px; }
+    .log-ok { color: var(--green); }
+    .log-info { color: var(--accent); }
+    .log-warn { color: var(--amber); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+    .empty { color: var(--muted); font-size: 0.88rem; padding: 10px 0; }
+    .topic-box {
+      background: #0d1322;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+    }
+    .topic-title { font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>AgentForFuture — Live Command Center</h1>
+        <p class="subtitle">₹0 Automated Telugu + English Science & Curiosity Pipeline • Repo: kalaysha-db/agentforfuture</p>
+      </div>
+      <div class="controls">
+        <div class="status-pill">
+          <span class="dot" id="modeDot"></span>
+          <span id="modeText">Waiting for status.json (Demo Ready)</span>
+        </div>
+        <button class="secondary" onclick="loadLiveData()">Refresh Live Data</button>
+        <button onclick="simulateRun()">Test Run Simulation</button>
+      </div>
+    </header>
+
+    <section class="grid-stats">
+      <div class="card">
+        <div class="stat-label">Last Updated</div>
+        <div class="stat-value" id="statUpdated" style="font-size:1.15rem;">Not synced yet</div>
+        <div class="stat-note">Auto-checks status.json every 30s</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Total Videos Queued</div>
+        <div class="stat-value" id="statVideos">0</div>
+        <div class="stat-note">From live pipeline history</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Pipeline Cost</div>
+        <div class="stat-value">₹0 / mo</div>
+        <div class="stat-note">GitHub Pages + Actions + Free APIs</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Active Stage</div>
+        <div class="stat-value" id="statStage" style="font-size:1.15rem;">Standby</div>
+        <div class="stat-note">6-Agent Workflow</div>
+      </div>
+    </section>
+
+    <h2 class="section-title">6-Agent Automation Pipeline</h2>
+    <section class="pipeline" id="pipelineGrid"></section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2 class="section-title">Live Execution Terminal</h2>
+        <div class="terminal" id="terminal"></div>
+      </div>
+      <div class="card">
+        <h2 class="section-title">Latest Selected Topic</h2>
+        <div id="latestTopicBox" class="topic-box">
+          <div class="topic-title">No live topic generated yet</div>
+          <div class="subtitle">Once Agent #1 (Trend Scout) runs via GitHub Actions and writes <code>status.json</code>, your real trending topic and hook will appear here automatically.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">Content History</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Topic</th>
+            <th>Language</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr><td colspan="4" class="empty">No runs logged yet. Connect status.json in Step 2 to populate this live.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const defaultAgents = [
+      { id: 1, name: "Trend Scout", desc: "Fetches trending science/India news via RSS", status: "IDLE" },
+      { id: 2, name: "Script Writer", desc: "Generates unique Telugu-English JSON script", status: "IDLE" },
+      { id: 3, name: "Voiceover AI", desc: "Converts narration to natural MP3 audio", status: "IDLE" },
+      { id: 4, name: "Visual Engine", desc: "Creates 9:16 scene visuals & motion", status: "IDLE" },
+      { id: 5, name: "Video Builder", desc: "Assembles MP4 + subtitles via FFmpeg", status: "IDLE" },
+      { id: 6, name: "Publisher", desc: "Uploads Shorts/Reels & logs history", status: "IDLE" }
+    ];
+
+    function renderAgents(agents) {
+      const grid = document.getElementById("pipelineGrid");
+      grid.innerHTML = agents.map(a => `
+        <div class="agent ${a.status === 'RUNNING' ? 'running' : a.status === 'DONE' ? 'done' : a.status === 'ERROR' ? 'error' : ''}">
+          <div class="agent-head">
+            <span class="agent-num">AGENT 0${a.id}</span>
+            <span class="badge ${a.status}">${a.status}</span>
+          </div>
+          <div class="agent-name">${a.name}</div>
+          <div class="agent-desc">${a.desc}</div>
+        </div>
+      `).join("");
+    }
+
+    function addLog(msg, level = "info") {
+      const term = document.getElementById("terminal");
+      const time = new Date().toLocaleTimeString();
+      const cls = level === "ok" ? "log-ok" : level === "warn" ? "log-warn" : "log-info";
+      const line = document.createElement("div");
+      line.className = "log-line";
+      line.innerHTML = `<span class="log-time">[${time}]</span><span class="${cls}">${msg}</span>`;
+      term.appendChild(line);
+      term.scrollTop = term.scrollHeight;
+    }
+
+    function renderHistory(history) {
+      const body = document.getElementById("historyBody");
+      if (!history || !history.length) {
+        body.innerHTML = `<tr><td colspan="4" class="empty">No runs logged yet. Connect status.json in Step 2 to populate this live.</td></tr>`;
+        return;
+      }
+      body.innerHTML = history.map(item => `
+        <tr>
+          <td>${item.date || "-"}</td>
+          <td>${item.topic || "-"}</td>
+          <td>${item.language || "Te + En"}</td>
+          <td><span class="badge ${item.status === 'DONE' ? 'DONE' : 'RUNNING'}">${item.status || "READY"}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadLiveData() {
+      try {
+        const res = await fetch(`./status.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("status.json not found yet");
+        const data = await res.json();
+
+        document.getElementById("modeDot").classList.add("live");
+        document.getElementById("modeText").textContent = "LIVE • Connected to status.json";
+        document.getElementById("statUpdated").textContent = data.last_updated || "Just now";
+        document.getElementById("statVideos").textContent = (data.history || []).length;
+        document.getElementById("statStage").textContent = data.active_stage || "Idle";
+
+        renderAgents(data.agents || defaultAgents);
+        renderHistory(data.history || []);
+
+        if (data.latest_topic) {
+          document.getElementById("latestTopicBox").innerHTML = `
+            <div class="topic-title">${data.latest_topic.title}</div>
+            <div style="margin-top:6px;">${data.latest_topic.hook || ""}</div>
+            <div class="subtitle" style="margin-top:8px;">Source: ${data.latest_topic.source || "RSS Feed"}</div>
+          `;
+        }
+
+        if (data.logs && data.logs.length) {
+          document.getElementById("terminal").innerHTML = "";
+          data.logs.forEach(l => addLog(l.msg, l.level || "info"));
+        }
+      } catch (err) {
+        document.getElementById("modeDot").classList.remove("live");
+        document.getElementById("modeText").textContent = "Waiting for status.json (Demo Ready)";
+        renderAgents(defaultAgents);
+        addLog("No live status.json detected yet. Click 'Test Run Simulation' to preview, or add Agent #1 next.", "warn");
+      }
+    }
+
+    function simulateRun() {
+      const agents = defaultAgents.map(a => ({ ...a, status: "IDLE" }));
+      document.getElementById("terminal").innerHTML = "";
+      addLog("Starting test simulation...", "info");
+      let i = 0;
+
+      const step = () => {
+        if (i >= agents.length) {
+          document.getElementById("statStage").textContent = "Complete (Demo)";
+          addLog("Simulation complete. Next step: wire real Python agents to status.json.", "ok");
+          return;
+        }
+        agents[i].status = "RUNNING";
+        document.getElementById("statStage").textContent = agents[i].name;
+        renderAgents(agents);
+        addLog(`Agent 0${agents[i].id} (${agents[i].name}) running...`, "info");
+
+        setTimeout(() => {
+          agents[i].status = "DONE";
+          renderAgents(agents);
+          addLog(`Agent 0${agents[i].id} (${agents[i].name}) finished.`, "ok");
+          i++;
+          step();
+        }, 700);
+      };
+      step();
+    }
+
+    loadLiveData();
+    setInterval(loadLiveData, 30000);
+  </script>
+</body>
+</html>
