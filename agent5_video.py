@@ -6,19 +6,39 @@ import datetime
 with open("status.json", "r", encoding="utf-8") as f:
     data = json.load(f)
 
-scenes = sorted(f"scenes/{f}" for f in os.listdir("scenes") if f.endswith(".png"))
-if not scenes:
-    raise FileNotFoundError("No scene images found in scenes/")
+raw_clips = sorted(f"clips/{f}" for f in os.listdir("clips") if f.endswith(".mp4"))
+if not raw_clips:
+    raise FileNotFoundError("No video clips found in clips/")
 
-def get_audio_duration(audio_path):
+os.makedirs("segments", exist_ok=True)
+for f in os.listdir("segments"):
+    os.remove(os.path.join("segments", f))
+
+def get_duration(path):
     cmd = [
         "ffprobe", "-v", "error",
         "-show_entries", "format=duration",
         "-of", "default=noprint_wrappers=1:nokey=1",
-        audio_path
+        path
     ]
-    out = subprocess.check_output(cmd, text=True).strip()
-    return float(out)
+    return float(subprocess.check_output(cmd, text=True).strip())
+
+# Normalize every clip to 1080x1920, 30fps, 4 seconds, no audio
+SEG_LEN = 4.0
+norm_clips = []
+for idx, src in enumerate(raw_clips, start=1):
+    out_seg = f"segments/seg_{idx}.mp4"
+    cmd = [
+        "ffmpeg", "-y",
+        "-stream_loop", "-1", "-i", src,
+        "-t", f"{SEG_LEN}",
+        "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuv420p",
+        "-an",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "25",
+        out_seg
+    ]
+    subprocess.run(cmd, check=True)
+    norm_clips.append(out_seg)
 
 AUDIO_TARGETS = [
     ("Hindi", "output_hindi.mp3", "video_hindi.mp4"),
@@ -32,24 +52,22 @@ for label, audio_file, video_file in AUDIO_TARGETS:
         print(f"SKIP: {audio_file} not found")
         continue
 
-    duration = get_audio_duration(audio_file)
-    per_scene = max(duration / len(scenes), 1.5)
-
-    # Create FFmpeg concat list matching the exact audio duration
+    duration = get_duration(audio_file)
     list_file = "concat_list.txt"
+    total_time = 0.0
+    i = 0
     with open(list_file, "w", encoding="utf-8") as lf:
-        for img in scenes:
-            lf.write(f"file '{os.path.abspath(img)}'\n")
-            lf.write(f"duration {per_scene:.2f}\n")
-        lf.write(f"file '{os.path.abspath(scenes[-1])}'\n")
+        while total_time < duration + 1.0:
+            seg = norm_clips[i % len(norm_clips)]
+            lf.write(f"file '{os.path.abspath(seg)}'\n")
+            total_time += SEG_LEN
+            i += 1
 
     cmd = [
         "ffmpeg", "-y",
         "-f", "concat", "-safe", "0", "-i", list_file,
         "-i", audio_file,
-        "-vf", "scale=1080:1920,format=yuv420p",
-        "-r", "30",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "25",
         "-c:a", "aac", "-b:a", "128k",
         "-shortest",
         video_file
@@ -60,14 +78,14 @@ for label, audio_file, video_file in AUDIO_TARGETS:
 
 now_ist = (datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)).strftime("%d %b %Y, %I:%M %p IST")
 data["last_updated"] = now_ist
-data["active_stage"] = f"Videos Ready ({len(rendered)}/3)"
+data["active_stage"] = f"Live B-Roll Videos Ready ({len(rendered)}/3)"
 
 for agent in data.get("agents", []):
     if agent["id"] == 5:
         agent["status"] = "DONE" if rendered else "ERROR"
 
 data.setdefault("logs", []).append({
-    "msg": f"Agent 05 rendered MP4 videos: {', '.join(rendered)}",
+    "msg": f"Agent 05 rendered lively B-roll MP4s: {', '.join(rendered)}",
     "level": "ok" if rendered else "warn"
 })
 
