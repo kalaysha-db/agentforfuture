@@ -1,6 +1,6 @@
 {
-  "last_updated": "19 Dec 2026, 10:02 PM IST",
-  "active_stage": "Script Ready (Agent 02 Done)",
+  "last_updated": "19 Dec 2026, 10:26 PM IST",
+  "active_stage": "Voiceovers Ready (3/3)",
   "agents": [
     {
       "id": 1,
@@ -11,14 +11,14 @@
     {
       "id": 2,
       "name": "Script Writer",
-      "desc": "Generates unique Telugu-English JSON script",
+      "desc": "Generates Hindi, English & Telugu JSON scripts",
       "status": "DONE"
     },
     {
       "id": 3,
       "name": "Voiceover AI",
-      "desc": "Converts narration to natural MP3 audio",
-      "status": "IDLE"
+      "desc": "Converts HI/EN/TE scripts to MP3 audio",
+      "status": "DONE"
     },
     {
       "id": 4,
@@ -40,36 +40,49 @@
     }
   ],
   "latest_topic": {
-    "title": "Space lo India ki Border Unda? 🛰️ Space Sovereignty Explained",
-    "hook": "Earth meedha borders telusu, kani Space lo kooda India ki border undani meeku telusa?",
-    "source": "Press Information Bureau"
+    "title": "The Dangerous Black Market for Stolen Airplane Parts!",
+    "hook": "Why would someone risk prison just to steal a single airplane bolt?",
+    "source": "The Hindu"
   },
   "latest_script": {
-    "title": "Space lo India ki Border Unda? 🛰️ Space Sovereignty Explained",
-    "hook": "Earth meedha borders telusu, kani Space lo kooda India ki border undani meeku telusa?",
-    "script_30s": "Earth meedha borders telusu, kani Space lo kooda India ki oka invisible border undani meeku telusa? Recently India 'Space Sovereignty' ni strengthen cheyadaniki mega mission start chesindi. Ante mana NavIC navigation and defense satellites ni foreign jamming nundi full protection! Global space war vachinaa mana UPI, GPS, and communication agipovadhu. Mana space assets ni kapadataniki ISRO is quietly building a cosmic shield. Space lo kooda mana jhanda, mana control!",
+    "title": "The Dangerous Black Market for Stolen Airplane Parts!",
+    "hook": "Why would someone risk prison just to steal a single airplane bolt?",
+    "script_en": "Air India just reported a massive theft of engineering components. But why steal airplane parts? Aircraft components aren't ordinary metal. They're forged from ultra-rare aerospace titanium and heat-resistant nickel superalloys, making raw scrap wildly valuable. Worse, an underground black market re-sells these stolen, uncertified parts back into global aviation for millions—creating invisible ticking time bombs in mid-air. It turns out, aviation safety isn't just about baggage checks, it's about guarding every single screw!",
+    "script_hi": "एयर इंडिया के विमानों से इंजीनियरिंग पार्ट्स चोरी होने का एक हैरान करने वाला मामला सामने आया है। लेकिन कोई हवाई जहाज के पुर्जे क्यों चुराएगा? दरअसल, ये आम लोहा नहीं होते! ये टाइटेनियम और दुर्लभ सुपर-अलॉय से बने होते हैं, जिनकी कीमत लाखों में होती है। सबसे डरावनी बात यह है कि ब्लैक मार्केट में इन चुराए गए अनसर्टिफाइड पुर्जों को दोबारा उड़ानों में खपा दिया जाता है, जो हवा में उड़ते विमानों के लिए जानलेवा साबित हो सकते हैं!",
+    "script_te": "ఎయిర్ ఇండియా విమాన విడిభాగాలు దొంగతనానికి గురైనట్లు ఒక సంచలన కేసు నమోదైంది. అసలు విమాన భాగాలను ఎందుకు దొంగిలిస్తారో తెలుసా? ఇవి మామూలు లోహాలు కావు! విమాన భాగాలు అత్యంత అరుదైన టైటానియం, నికెల్ సూపర్-ఎల్లాయ్స్‌తో తయారవుతాయి. వీటికి బ్లాక్ మార్కెట్‌లో భారీ డిమాండ్ ఉంటుంది. ఇలాంటి సర్టిఫికేషన్ లేని దొంగ భాగాలు తిరిగి విమానాల్లో వాడితే, ఆకాశంలో ప్రాణాలకే ముప్పు వాటిల్లుతుంది!",
     "visual_ideas": [
-      "Fast 3D zoom out from India's map into orbit showing glowing satellite defense grid",
-      "NavIC satellite constellation firing futuristic blue laser communication beams across Earth",
-      "Dramatic visual of a cyber attack or space debris bouncing off a glowing shield around an Indian satellite",
-      "ISRO mission control room transition to an Indian astronaut planting the tricolor on a space station"
+      "Extreme macro shot of an intricate aerospace titanium bolt gleaming under hangar floodlights.",
+      "Fast cut to an Air India aircraft maintenance hangar with forensic evidence tags appearing on missing engine zones.",
+      "3D scientific CGI animation showing the atomic structure and extreme heat resistance of aerospace superalloys.",
+      "Dramatic visual of a mechanical stress-test fracture warning sign over an airplane engine wireframe."
     ]
   },
   "logs": [
     {
-      "msg": "Agent 01 fetched headline: Strengthening India’s Space Sovereignty - Press Information Bureau",
+      "msg": "Agent 01 fetched headline: Air India files complaint against individuals, vendors for engineering component theft - The Hindu",
       "level": "info"
     },
     {
-      "msg": "Agent 02 generated Telugu-English script via Gemini 3.8 Flash",
+      "msg": "Agent 02 generated Hindi, English & Telugu scripts",
       "level": "ok"
     },
     {
       "msg": "Dashboard status.json updated automatically",
       "level": "ok"
+    },
+    {
+      "msg": "Agent 03 generated: output_hindi.mp3, output_english.mp3, output_telugu.mp3",
+      "level": "ok"
     }
   ],
   "history": [
+    {
+      "date": "19 Dec 2026, 10:26 PM IST",
+      "topic": "The Dangerous Black Market for Stolen Airplane Parts!",
+      "source_title": "Air India files complaint against individuals, vendors for engineering component theft - The Hindu",
+      "language": "HI + EN + TE",
+      "status": "READY"
+    },
     {
       "date": "19 Dec 2026, 10:02 PM IST",
       "topic": "Space lo India ki Border Unda? 🛰️ Space Sovereignty Explained",
