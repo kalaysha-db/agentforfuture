@@ -35,6 +35,6 @@ jobs:
         run: |
           git config user.name "AgentForFuture Bot"
           git config user.email "bot@agentforfuture.local"
-          git add status.json output_voice.mp3
+          git add status.json output_*.mp3
           git diff --staged --quiet || git commit -m "chore: update status.json and voiceover"
           git push
