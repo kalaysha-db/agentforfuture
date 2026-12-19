@@ -23,7 +23,7 @@ async def generate_all():
             print(f"SKIP: No text found for {label} ({key})")
             continue
         print(f"Generating {label} audio -> {outfile} using {voice}")
-        communicate = edge_tts.Communicate(text, voice)
+        communicate = edge_tts.Communicate(text, voice, rate="+15%", pitch="+2Hz")
         await communicate.save(outfile)
         generated.append(outfile)
     return generated
@@ -39,7 +39,7 @@ for agent in data.get("agents", []):
         agent["status"] = "DONE" if generated_files else "ERROR"
 
 data.setdefault("logs", []).append({
-    "msg": f"Agent 03 generated: {', '.join(generated_files)}",
+    "msg": f"Agent 03 generated energetic voiceovers: {', '.join(generated_files)}",
     "level": "ok" if generated_files else "warn"
 })
 
